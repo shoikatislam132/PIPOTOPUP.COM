@@ -30,8 +30,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      
       - name: Extract Android Project
-        run: unzip -q PIPO_TOPUP_Android_Source.zip
+        run: |
+          ZIP_FILE=$(find . -maxdepth 2 -type f -iname '*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found"
+            ls -la
+            exit 1
+          fi
+          echo "Extracting: $ZIP_FILE"
+          unzip -q "$ZIP_FILE"
+
 
       - name: Build APK
         run: gradle -p PIPO_TOPUP_Android assembleDebug
