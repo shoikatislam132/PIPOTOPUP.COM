@@ -1,0 +1,43 @@
+
+name: Build PIPO TOPUP APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PIPO_TOPUP_Android_Source.zip'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android Project
+        run: unzip -q PIPO_TOPUP_Android_Source.zip
+
+      - name: Build APK
+        run: gradle -p PIPO_TOPUP_Android assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PIPO-TOPUP-APK
+          path: PIPO_TOPUP_Android/app/build/outputs/apk/debug/app-debug.apk
